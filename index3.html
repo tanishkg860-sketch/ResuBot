@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ResuBot — AI Resume Builder</title>
+    <style>
+        :root {
+            --bg: #093d79;
+            --card: #201d1d;
+            --muted: #d1faff;
+            --accent: #d1e4e9;
+            --glass: rgba(255, 255, 255, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto;
+        }
+
+        body {
+            margin: 0;
+            background: linear-gradient(180deg, #0b1936 0%, #60aff0 100%);
+            color: #1f7771;
+            scroll-behavior: smooth;
+        }
+
+        /* --- HERO / PRIMARY SECTION --- */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 80px 20px;
+            min-height: 100vh;
+        }
+
+        .hero img {
+            max-width: 400px;
+            width: 60%;
+            height: auto;
+            margin-bottom: 30px;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1bca50;
+            margin-bottom: 20px;
+        }
+
+        .hero a {
+            display: inline-block;
+            background: rgb(4, 136, 224);
+            color: black;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+        .hero a:hover {
+            background: rgb(0, 142, 234);
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 122, 204, 0.4);
+        }
+
+        /* --- RESUME BUILDER SECTION --- */
+        .resume-section {
+            padding: 40px 20px;
+            background: var(--bg);
+        }
+
+        .wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .panel,
+        .preview-wrap {
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(15, 33, 114, 0.6);
+            padding: 18px;
+            overflow-y: auto;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 12px;
+        }
+
+        input[type=text],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(143, 40, 40, 0.03);
+            background: var(--glass);
+            color: inherit;
+            resize: vertical;
+        }
+
+        textarea {
+            min-height: 72px;
+        }
+
+        button {
+            background: rgb(4, 136, 224);
+            border: none;
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: rgb(0, 0, 0);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            margin-top: 10px;
+            margin-right: 5px;
+        }
+
+        button:hover {
+            background: rgb(0, 142, 234);
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0, 122, 204, 0.4);
+        }
+
+        button.secondary {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .resume {
+            padding: 20px;
+            border-radius: 12px;
+            min-height: 640px;
+            position: relative;
+            background: linear-gradient(180deg, #071829, #082233);
+            color: #f18cf5;
+        }
+
+        #profilePhoto {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            display: block;
+            margin: 20px auto 10px;
+        }
+
+        .name {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .info {
+            text-align: center;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .role-below {
+            text-align: center;
+            margin-top: 10px;
+            font-weight: 500;
+            color: var(--accent);
+        }
+
+        .section {
+            margin-top: 16px;
+        }
+
+        .section h3 {
+            font-size: 13px;
+            color: var(--accent);
+            margin: 0 0 4px;
+        }
+
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag {
+            padding: 6px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.07);
+            font-size: 12px;
+        }
+
+        #attachedFiles {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        #aiTipBox {
+            margin-top: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #fff;
+            display: none;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: var(--card);
+            padding: 20px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            color: var(--muted);
+        }
+
+        footer div {
+            max-width: 400px;
+            margin: 10px;
+        }
+
+        footer h3 {
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        footer p,
+        footer a {
+            font-size: 14px;
+            color: var(--muted);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HERO / PRIMARY SECTION -->
+    <div class="hero" id="home">
+        <img src="https://i.ibb.co/dsKGwnS8/20251015-110830.jpg" alt="ResuBot Logo">
+        <h1>Welcome to ResuBot</h1>
+        <a href="#resume-builder">Start Building Your Resume</a>
+    </div>
+
+    <!-- RESUME BUILDER / SECONDARY SECTION -->
+    <div class="resume-section" id="resume-builder">
+        <div class="wrap">
+            <!-- LEFT PANEL -->
+            <div class="panel">
+                <label>Full name</label>
+                <input id="name" type="text" placeholder="Tanishk Gupta">
+
+                <label>Email</label>
+                <input id="email" type="text" placeholder="you@example.com">
+
+                <label>Phone</label>
+                <input id="phone" type="text" placeholder="+91 98xxxxxxx">
+
+                <label>Template</label>
+                <select id="template">
+                    <option value="modern">Modern</option>
+                    <option value="minimal">Minimal</option>
+                    <option value="elegant">Elegant</option>
+                </select>
+
+                <label>Target role</label>
+                <select id="role">
+                    <option value="Software Engineer">Software Engineer</option>
+                    <option value="Data Analyst">Data Analyst</option>
+                    <option value="Frontend Developer">Frontend Developer</option>
+                    <option value="Teacher">Teacher</option>
+                    <option value="Pilot">Pilot</option>
+                </select>
+
+                <label>Summary</label>
+                <textarea id="summary" placeholder="3–4 lines summarizing yourself"></textarea>
+
+                <label>Education</label>
+                <textarea id="education" placeholder="Lilawati Vidya Mandir Sr. Sec. School"></textarea>
+
+                <label>Experience</label>
+                <textarea id="experience"></textarea>
+
+                <label>Skills</label>
+                <input id="skills" type="text" placeholder="HTML, CSS, JS">
+
+                <label>Achievements</label>
+                <textarea id="achievements"></textarea>
+
+                <label><strong>Upload Profile Photo</strong></label>
+                <input type="file" id="photoUpload" accept="image/*">
+                <div id="photoPreviewName"></div>
+
+                <label><strong>Attach Files</strong></label>
+                <input type="file" id="fileUpload" multiple accept=".pdf,.doc,.docx,.jpg,.png">
+                <div id="fileList"></div>
+
+                <button id="generate">Generate</button>
+                <button id="suggest" class="secondary">AI Tips</button>
+                <div id="aiTipBox"></div>
+                <button id="summaryBtn" class="secondary">Auto Summary</button>
+                <button id="pdf" class="secondary">PDF</button>
+            </div>
+
+            <!-- RIGHT PANEL -->
+            <div class="preview-wrap">
+                <div class="resume" id="preview">
+                    <img id="profilePhoto" src="https://via.placeholder.com/90x90?text=Photo">
+                    <div class="name" id="pname">Your Name</div>
+                    <div class="info" id="pcontact">email • phone</div>
+                    <div class="role-below" id="prole">Target Role</div>
+
+                    <div class="section">
+                        <h3>Profile</h3>
+                        <div id="psummary">Write a short professional summary...</div>
+                    </div>
+                    <div class="section">
+                        <h3>Experience</h3>
+                        <div id="pexp">No experience yet.</div>
+                    </div>
+                    <div class="section">
+                        <h3>Education</h3>
+                        <div id="pedu">No education entered.</div>
+                    </div>
+                    <div class="section">
+                        <h3>Skills</h3>
+                        <div class="skills" id="pskills"></div>
+                    </div>
+                    <div class="section">
+                        <h3>Achievements</h3>
+                        <div id="pachv">None</div>
+                    </div>
+                    <div class="section">
+                        <h3>Attached Files</h3>
+                        <div id="attachedFiles">No files uploaded.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+   
+
+    <!-- FOOTER -->
+    <footer>
+        <div>
+            <h3>About Us</h3>
+            <p>ResuBot is an AI-powered resume builder designed to help you create professional resumes quickly and
+                easily. Developed by Tanishk Gupta & Devesh Raj Sehgal</p>
+        </div>
+        <div>
+            <h3>Contact Us</h3>
+            <p>Email: lilawatividyamandir@gmail.com</p>
+            <p>Phone: +011 4100 5783</p>
+            <p>Address: Lilawati Vidya Mandir Sr. Sec. School, Shakti Nagar, Delhi-07</p>
+        </div>
+        <div>
+            &copy;Copyright ResuBot 
+        </div>
+    </footer>
+
+    <script>
+        const $ = id => document.getElementById(id);
+
+        function parseList(s) { return s.split(',').map(x => x.trim()).filter(Boolean); }
+        function escapeHtml(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+        function updatePreview() {
+            $('pname').textContent = $('name').value || 'Your Name';
+            $('pcontact').textContent = [$('email').value, $('phone').value].filter(Boolean).join(' • ') || 'email • phone';
+            $('prole').textContent = $('role').value || 'Target Role';
+            $('psummary').textContent = $('summary').value || 'Write a short professional summary...';
+            $('pedu').textContent = $('education').value || 'No education entered.';
+            $('pexp').innerHTML = $('experience').value
+                ? $('experience').value.split('\n').map(line => `<div>• ${escapeHtml(line)}</div>`).join('')
+                : 'No experience yet.';
+            $('pskills').innerHTML = parseList($('skills').value).map(s => `<div class='tag'>${s}</div>`).join('');
+            $('pachv').textContent = $('achievements').value || 'None';
+        }
+
+        function updateFilesContent() {
+            const files = Array.from($('fileUpload').files);
+            const container = $('attachedFiles');
+            container.innerHTML = '';
+
+            if (!files.length) {
+                container.textContent = 'No files uploaded.';
+                return;
+            }
+
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    let content = e.target.result;
+                    let section = document.createElement('div');
+                    section.style.marginBottom = '10px';
+
+                    const title = document.createElement('div');
+                    title.textContent = `📄 ${file.name}`;
+                    title.style.fontWeight = '600';
+                    title.style.marginBottom = '4px';
+                    section.appendChild(title);
+
+                    if (file.type.startsWith('image/')) {
+                        const img = document.createElement('img');
+                        img.src = content;
+                        img.style.maxWidth = '100%';
+                        img.style.border = '1px solid rgba(255,255,255,0.2)';
+                        section.appendChild(img);
+                    } else if (file.type === 'application/pdf') {
+                        const embed = document.createElement('embed');
+                        embed.src = content;
+                        embed.type = 'application/pdf';
+                        embed.style.width = '100%';
+                        embed.style.height = '300px';
+                        section.appendChild(embed);
+                    } else {
+                        const pre = document.createElement('pre');
+                        pre.textContent = content;
+                        pre.style.background = 'rgba(255,255,255,0.05)';
+                        pre.style.padding = '6px';
+                        pre.style.borderRadius = '6px';
+                        pre.style.overflowX = 'auto';
+                        section.appendChild(pre);
+                    }
+
+                    container.appendChild(section);
+                };
+
+                if (file.type.startsWith('image/') || file.type === 'application/pdf') {
+                    reader.readAsDataURL(file);
+                } else {
+                    reader.readAsText(file);
+                }
+            });
+        }
+
+        $('fileUpload').addEventListener('change', updateFilesContent);
+
+        $('photoUpload').addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            $('photoPreviewName').textContent = `📸 ${file.name}`;
+            const reader = new FileReader();
+            reader.onload = ev => { $('profilePhoto').src = ev.target.result; };
+            reader.readAsDataURL(file);
+        });
+
+        document.querySelectorAll('input,textarea,select').forEach(el => el.addEventListener('input', updatePreview));
+
+        $('suggest').addEventListener('click', () => {
+            const skills = parseList($('skills').value);
+            const tips = [
+                { text: "Use action verbs in your experience section like 'Designed', 'Implemented', 'Led'.", condition: () => true },
+                { text: "Keep your summary concise: 3–4 lines highlighting skills and achievements.", condition: () => true },
+                { text: "Include measurable results: e.g., 'Increased sales by 20%'", condition: () => true },
+                { text: "List technical skills first if applying for tech roles.", condition: () => skills.length < 4 },
+                { text: "Tailor your resume for each role by adjusting the summary and skills.", condition: () => true }
+            ];
+            const availableTips = tips.filter(t => t.condition());
+            const tipBox = $('aiTipBox');
+            tipBox.textContent = "💡 " + (availableTips.length ? availableTips[Math.floor(Math.random() * availableTips.length)].text : "No tips available for the current input.");
+            tipBox.style.display = 'block';
+        });
+
+        $('summaryBtn').addEventListener('click', () => {
+            const name = $('name').value.trim() || 'Candidate';
+            const skills = parseList($('skills').value);
+            const role = $('role').value || 'a professional';
+            const summary = skills.length
+                ? `${name} is a motivated ${role} skilled in ${skills.slice(0, 4).join(', ')}.`
+                : `${name} is a motivated ${role} seeking new opportunities.`;
+            $('summary').value = summary;
+            updatePreview();
+        });
+
+        $('generate').addEventListener('click', () => {
+            if (!$('name').value || !$('email').value) {
+                alert("⚠️ Please fill in at least Name and Email to generate the resume.");
+                return;
+            }
+            updatePreview();
+            updateFilesContent();
+            alert("✅ Resume preview updated!");
+        });
+
+        $('pdf').addEventListener('click', async () => {
+            if (!window.html2pdf)
+                await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js');
+
+            html2pdf().set({
+                margin: 0.5,
+                filename: 'resume.pdf',
+                html2canvas: { scale: 2 },
+                jsPDF: { orientation: 'portrait' }
+            }).from($('preview')).save();
+        });
+
+        function loadScript(src) {
+            return new Promise((res, rej) => {
+                const s = document.createElement('script');
+                s.src = src;
+                s.onload = res;
+                s.onerror = rej;
+                document.head.appendChild(s);
+            });
+        }
+
+        updatePreview();
+        updateFilesContent();
+    </script>
+</body>
+
+</html>
